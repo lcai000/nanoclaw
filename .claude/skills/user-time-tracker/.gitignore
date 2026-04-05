@@ -1,0 +1,6 @@
+logs.json
+goals.json
+config.json
+/dist
+/node_modules
+/times.docx

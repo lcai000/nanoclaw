@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Tracker - Log Activity</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .tab-button {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #c3e6cb;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #f5c6cb;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .helper-text {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .recent-entries {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .recent-entries h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .entry-item {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .entry-time {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .logs-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .logs-table thead {
+            background: #f5f5f5;
+        }
+
+        .logs-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .logs-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+        }
+
+        .logs-table tbody tr:hover {
+            background: #f9f9f9;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .logs-stats {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .logs-stats p {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .stats-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .day-section {
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+        }
+
+        .day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .day-header.collapsible:hover {
+            color: #667eea;
+        }
+
+        .day-toggle-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+        }
+
+        .day-toggle-btn.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .day-entries.collapsed {
+            display: none;
+        }
+
+        .day-entries.expanded {
+            display: flex;
+        }
+
+        .day-total {
+            font-size: 13px;
+            color: #999;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .day-entries {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .day-entry {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #e0e0e0;
+        }
+
+        .entry-time-range {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .entry-duration {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .entry-activities {
+            color: #555;
+            margin-top: 6px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Time Tracker</h1>
+        <p class="subtitle">Log and view your activities</p>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('log-tab')">Log Activity</button>
+            <button class="tab-button" onclick="switchTab('view-tab')">View All Logs</button>
+        </div>
+
+        <div id="log-tab" class="tab-content active">
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage">
+                Activity logged successfully!
+            </div>
+
+            <form id="timeForm">
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Time Period</label>
+                    <div class="time-inputs">
+                        <div>
+                            <label for="startTime" style="margin-bottom: 4px; font-weight: 400;">Start Time</label>
+                            <input type="time" id="startTime" required>
+                        </div>
+                        <div>
+                            <label for="endTime" style="margin-bottom: 4px; font-weight: 400;">End Time</label>
+                            <input type="time" id="endTime" required>
+                        </div>
+                    </div>
+                    <div class="helper-text">Format: 14:30 (24-hour)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="activities">Activities</label>
+                    <textarea id="activities" placeholder="e.g., physics, walk, gym&#10;or: physics, walk, gym" required></textarea>
+                    <div class="helper-text">Comma-separated list (e.g., physics, walk, gym)</div>
+                </div>
+
+                <button type="submit">Log Activity</button>
+            </form>
+
+            <div class="recent-entries" id="recentEntries" style="display: block; margin-top: 40px; padding-top: 30px; border-top: 2px solid #f0f0f0;">
+                <h3>Today's Logged Activities</h3>
+                <div id="entriesList" style="color: #999; text-align: center; padding: 20px;">
+                    No activities logged yet today. Start logging above!
+                </div>
+            </div>
+        </div>
+
+        <div id="view-tab" class="tab-content">
+            <div class="form-group" id="fileInputGroup">
+                <label for="logsFile">Load logs.json file:</label>
+                <input type="file" id="logsFile" accept=".json" onchange="loadLogsFromFile(event)">
+                <div class="helper-text">Select your logs.json file to load all historical entries (saves for next time)</div>
+                <button type="button" onclick="refreshLogsFile()" style="margin-top: 10px; padding: 10px 15px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">Refresh from File</button>
+                <button type="button" onclick="exportToFile()" style="margin-top: 10px; margin-left: 10px; padding: 10px 15px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">Export to logs.json</button>
+                <button type="button" onclick="clearAllCache()" style="margin-top: 10px; margin-left: 10px; padding: 10px 15px; background: #dc3545; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">Clear All Cache</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by activity or date...">
+            </div>
+
+            <div class="logs-stats">
+                <p><span class="stats-label">Total Entries:</span> <span id="totalEntries">0</span></p>
+                <p><span class="stats-label">Total Time Logged:</span> <span id="totalTime">0h 0m</span></p>
+                <p><span class="stats-label">Date Range:</span> <span id="dateRange">None</span></p>
+                <p><span class="stats-label">Status:</span> <span id="loadStatus" style="color: #999;">Loading logs...</span></p>
+            </div>
+
+            <div id="noLogsMessage" style="text-align: center; color: #999; padding: 40px 20px;">
+                No logs found. Upload logs.json file to view your data.
+            </div>
+
+            <div id="logsContainer"></div>
+
+            <div id="noLogsMessage" style="text-align: center; color: #999; padding: 40px 20px;">
+                No logs found. Start by logging some activities in the Log Activity tab.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store all logs
+        let allLogs = [];
+
+        // Toggle day expansion/collapse
+        function toggleDay(event, dayId) {
+            event.preventDefault();
+            const dayEntries = document.getElementById(dayId);
+            const btn = event.currentTarget.querySelector('.day-toggle-btn');
+
+            if (dayEntries.classList.contains('collapsed')) {
+                dayEntries.classList.remove('collapsed');
+                dayEntries.classList.add('expanded');
+                if (btn) btn.classList.remove('collapsed');
+            } else {
+                dayEntries.classList.add('collapsed');
+                dayEntries.classList.remove('expanded');
+                if (btn) btn.classList.add('collapsed');
+            }
+        }
+
+        // Load logs from JSON file (logs.json)
+        function loadLogsFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    const importedEntries = data.entries || [];
+
+                    // Merge imported entries with localStorage entries
+                    const localEntries = JSON.parse(localStorage.getItem('timeTrackerEntries') || '[]');
+
+                    // Combine and deduplicate (by id)
+                    const entryMap = new Map();
+
+                    // Add imported entries first
+                    importedEntries.forEach(entry => {
+                        entryMap.set(entry.id, entry);
+                    });
+
+                    // Add local entries (they override if same id)
+                    localEntries.forEach(entry => {
+                        entryMap.set(entry.id, entry);
+                    });
+
+                    // Convert back to array
+                    allLogs = Array.from(entryMap.values());
+
+                    // Save combined logs to localStorage for auto-load next time
+                    localStorage.setItem('allLogs', JSON.stringify(allLogs));
+                    localStorage.setItem('logsLoaded', 'true');
+                    localStorage.setItem('logsLoadedTimestamp', new Date().toISOString());
+
+                    // Update status
+                    document.getElementById('loadStatus').textContent = `Loaded ${allLogs.length} entries (auto-saved for next time)`;
+                    document.getElementById('loadStatus').style.color = '#28a745';
+
+                    // Reload the display
+                    loadAllLogs();
+
+                    // Update today's activities in Log Activity tab
+                    loadRecentEntries();
+                } catch (error) {
+                    document.getElementById('loadStatus').textContent = 'Error loading file. Make sure it\'s a valid logs.json file.';
+                    document.getElementById('loadStatus').style.color = '#dc3545';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Refresh logs from file (user manually re-uploads)
+        function refreshLogsFile() {
+            document.getElementById('logsFile').click();
+        }
+
+        // Export current entries to logs.json file
+        function exportToFile() {
+            // Combine form entries with imported logs
+            const formEntries = JSON.parse(localStorage.getItem('timeTrackerEntries') || '[]');
+            const combinedEntries = [...allLogs, ...formEntries];
+
+            // Deduplicate by ID
+            const entryMap = new Map();
+            combinedEntries.forEach(e => {
+                entryMap.set(e.id, e);
+            });
+            const uniqueEntries = Array.from(entryMap.values());
+
+            // Create logs.json structure
+            const logsData = {
+                version: '1.0',
+                last_updated: new Date().toISOString(),
+                total_entries: uniqueEntries.length,
+                statistics: {
+                    total_minutes: uniqueEntries.reduce((sum, e) => sum + (e.duration_minutes || 0), 0),
+                    total_hours: uniqueEntries.reduce((sum, e) => sum + (e.duration_minutes || 0), 0) / 60
+                },
+                entries: uniqueEntries
+            };
+
+            // Create blob and download
+            const dataStr = JSON.stringify(logsData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'logs.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            alert('logs.json downloaded! You can now move it to ~/nanoclaw-data/time-tracker/ or use it to sync with skills.');
+        }
+
+        // Clear all cached data and reload
+        function clearAllCache() {
+            if (confirm('This will clear all cached logs and local data. You will need to re-upload logs.json. Continue?')) {
+                localStorage.clear();
+                sessionStorage.clear();
+                allLogs = [];
+                document.getElementById('logsFile').value = '';
+                document.getElementById('loadStatus').textContent = 'Cache cleared. Please upload logs.json to reload.';
+                document.getElementById('loadStatus').style.color = '#28a745';
+                document.getElementById('logsContainer').innerHTML = '';
+                alert('Cache cleared! Now upload logs.json to reload your data.');
+            }
+        }
+
+        // Auto-load logs from API or localStorage
+        function autoLoadLogs() {
+            // First, try to fetch from API
+            fetch(`${API_URL}/entries`)
+                .then(response => {
+                    if (!response.ok) throw new Error('API unavailable');
+                    return response.json();
+                })
+                .then(data => {
+                    allLogs = data.entries || [];
+                    localStorage.setItem('allLogs', JSON.stringify(allLogs));
+                    localStorage.setItem('logsLoadedTimestamp', new Date().toISOString());
+
+                    if (allLogs.length > 0) {
+                        document.getElementById('loadStatus').textContent = `Loaded ${allLogs.length} entries from API`;
+                        document.getElementById('loadStatus').style.color = '#28a745';
+                        loadAllLogs();
+                        loadRecentEntries();
+                    }
+                })
+                .catch(apiError => {
+                    // Fallback: check localStorage
+                    const cachedLogs = localStorage.getItem('allLogs');
+
+                    if (cachedLogs) {
+                        try {
+                            allLogs = JSON.parse(cachedLogs);
+                            const timestamp = localStorage.getItem('logsLoadedTimestamp');
+                            const timestampText = timestamp ? new Date(timestamp).toLocaleDateString() : '';
+
+                            if (allLogs.length > 0) {
+                                document.getElementById('loadStatus').textContent = `Auto-loaded ${allLogs.length} entries from cache (API unavailable)`;
+                                document.getElementById('loadStatus').style.color = '#ffc107';
+                                loadAllLogs();
+                                loadRecentEntries();
+                                return;
+                            }
+                        } catch (e) {
+                            // Ignore cache errors
+                        }
+                    }
+
+                    // Final fallback: try to fetch logs.json
+                    fetch('logs.json')
+                        .then(response => response.json())
+                        .then(data => {
+                            const importedEntries = data.entries || [];
+                            const localEntries = JSON.parse(localStorage.getItem('timeTrackerEntries') || '[]');
+
+                            const entryMap = new Map();
+                            importedEntries.forEach(entry => {
+                                entryMap.set(entry.id, entry);
+                            });
+                            localEntries.forEach(entry => {
+                                entryMap.set(entry.id, entry);
+                            });
+
+                            allLogs = Array.from(entryMap.values());
+                            localStorage.setItem('allLogs', JSON.stringify(allLogs));
+                            localStorage.setItem('logsLoadedTimestamp', new Date().toISOString());
+
+                            if (allLogs.length > 0) {
+                                document.getElementById('loadStatus').textContent = `Loaded ${allLogs.length} entries from logs.json`;
+                                document.getElementById('loadStatus').style.color = '#28a745';
+                                loadAllLogs();
+                                loadRecentEntries();
+                            }
+                        })
+                        .catch(error => {
+                            // If all fails, show message
+                            const localEntries = JSON.parse(localStorage.getItem('timeTrackerEntries') || '[]');
+                            if (localEntries.length > 0) {
+                                allLogs = localEntries;
+                                document.getElementById('loadStatus').textContent = `Loaded ${allLogs.length} entries from local storage only.`;
+                                document.getElementById('loadStatus').style.color = '#ffc107';
+                                loadAllLogs();
+                                loadRecentEntries();
+                            } else {
+                                document.getElementById('loadStatus').textContent = 'No logs found. Upload logs.json file above to get started.';
+                                document.getElementById('loadStatus').style.color = '#999';
+                            }
+                        });
+                });
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Load logs when switching to view tab
+            if (tabName === 'view-tab') {
+                if (allLogs.length === 0) {
+                    autoLoadLogs();
+                } else {
+                    loadAllLogs();
+                }
+            }
+        }
+
+        // Convert 24-hour time to 12-hour standard notation
+        function to12HourFormat(time24) {
+            if (!time24 || typeof time24 !== 'string') return time24;
+            const [hours, minutes] = time24.split(':');
+            let h = parseInt(hours);
+            const m = minutes;
+            const period = h >= 12 ? 'PM' : 'AM';
+            if (h > 12) h = h - 12;
+            if (h === 0) h = 12;
+            return `${h}:${m} ${period}`;
+        }
+
+        // Set today's date as default (using local date, not UTC)
+        function setTodayDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            document.getElementById('date').value = `${year}-${month}-${day}`;
+        }
+        setTodayDate();
+
+        // Load and display recent entries from localStorage (all entries for today)
+        function loadRecentEntries() {
+            // Get today's date in YYYY-MM-DD format
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+
+            // Combine entries from both sources:
+            // 1. Entries logged via form (timeTrackerEntries)
+            // 2. Entries imported from logs.json (allLogs)
+            const formEntries = JSON.parse(localStorage.getItem('timeTrackerEntries') || '[]');
+            const importedEntries = allLogs || [];
+
+            // Merge and deduplicate by ID
+            const entryMap = new Map();
+            [...importedEntries, ...formEntries].forEach(entry => {
+                entryMap.set(entry.id, entry);
+            });
+            const allEntries = Array.from(entryMap.values());
+
+            const list = document.getElementById('entriesList');
+
+            // Filter entries for today only and sort by start time
+            const todayEntries = allEntries
+                .filter(e => e.date === todayStr)
+                .sort((a, b) => (a.start_time || a.startTime).localeCompare(b.start_time || b.startTime));
+
+            if (todayEntries.length === 0) {
+                list.innerHTML = '<div style="color: #999; text-align: center; padding: 20px;">No activities logged yet today. Start logging above!</div>';
+                return;
+            }
+
+            list.innerHTML = todayEntries.map(entry => {
+                const startTime = entry.startTime || entry.start_time;
+                const endTime = entry.endTime || entry.end_time;
+                const activities = Array.isArray(entry.activities) ? entry.activities.join(', ') : entry.activities;
+                const startTime12 = to12HourFormat(startTime);
+                const endTime12 = to12HourFormat(endTime);
+                return `
+                    <div class="entry-item">
+                        <span class="entry-time">${startTime12} - ${endTime12}</span>
+                        <br>${activities}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load and display all logs
+        function loadAllLogs() {
+            // Get entries from loaded logs or localStorage
+            let entries = allLogs;
+            if (entries.length === 0) {
+                // If no logs loaded from file, use localStorage
+                entries = JSON.parse(localStorage.getItem('timeTrackerEntries') || '[]');
+            }
+
+            const logsContainer = document.getElementById('logsContainer');
+            const noLogsMessage = document.getElementById('noLogsMessage');
+
+            if (entries.length === 0) {
+                logsContainer.innerHTML = '';
+                if (noLogsMessage) {
+                    noLogsMessage.style.display = 'block';
+                }
+                document.getElementById('totalEntries').textContent = '0';
+                document.getElementById('totalTime').textContent = '0h 0m';
+                document.getElementById('dateRange').textContent = 'None';
+                return;
+            }
+
+            if (noLogsMessage) {
+                noLogsMessage.style.display = 'none';
+            }
+
+            // Sort entries by date descending
+            const sorted = entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // Calculate statistics
+            const totalMinutes = sorted.reduce((sum, e) => sum + e.duration_minutes, 0);
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            const dates = sorted.map(e => e.date).sort();
+            const dateRange = dates.length > 0 ? `${dates[0]} to ${dates[dates.length - 1]}` : 'None';
+
+            document.getElementById('totalEntries').textContent = entries.length;
+            document.getElementById('totalTime').textContent = `${hours}h ${minutes}m`;
+            document.getElementById('dateRange').textContent = dateRange;
+
+            // Group by day
+            const groupedByDay = {};
+            sorted.forEach(entry => {
+                if (!groupedByDay[entry.date]) {
+                    groupedByDay[entry.date] = [];
+                }
+                groupedByDay[entry.date].push(entry);
+            });
+
+            // Display grouped by day
+            let html = '';
+
+            // Get today's date in YYYY-MM-DD format (using local date, not UTC)
+            const todayDate = new Date();
+            const todayYear = todayDate.getFullYear();
+            const todayMonth = String(todayDate.getMonth() + 1).padStart(2, '0');
+            const todayDay = String(todayDate.getDate()).padStart(2, '0');
+            const today = `${todayYear}-${todayMonth}-${todayDay}`;
+
+            Object.keys(groupedByDay).sort().reverse().forEach(date => {
+                const dayEntries = groupedByDay[date];
+                const dayMinutes = dayEntries.reduce((sum, e) => sum + e.duration_minutes, 0);
+                const dayHours = Math.floor(dayMinutes / 60);
+                const dayMins = dayMinutes % 60;
+
+                // Format date nicely
+                const dateObj = new Date(date + 'T00:00:00');
+                const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+                const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                // Check if this is today
+                const isToday = date === today;
+                const shouldExpand = isToday;
+
+                const dayId = 'day-' + date.replace(/-/g, '');
+
+                html += `
+                    <div class="day-section">
+                        <div class="day-header ${!isToday ? 'collapsible' : ''}" onclick="toggleDay(event, '${dayId}')">
+                            <span>${dayName}, ${formattedDate}</span>
+                            ${!isToday ? `<button class="day-toggle-btn" aria-label="Toggle day">▼</button>` : ''}
+                        </div>
+                        <div class="day-entries ${shouldExpand ? 'expanded' : 'collapsed'}" id="${dayId}">
+                `;
+
+                dayEntries.forEach(entry => {
+                    const startTime = entry.startTime || entry.start_time;
+                    const endTime = entry.endTime || entry.end_time;
+                    const startTime12 = to12HourFormat(startTime);
+                    const endTime12 = to12HourFormat(endTime);
+                    const activities = Array.isArray(entry.activities) ? entry.activities : [entry.activities];
+                    const duration = entry.duration_minutes;
+                    const entryHours = Math.floor(duration / 60);
+                    const entryMins = duration % 60;
+
+                    html += `
+                        <div class="day-entry">
+                            <div class="entry-time-range">${startTime12} - ${endTime12}</div>
+                            <div class="entry-duration">${entryHours}h ${entryMins}m</div>
+                            <div class="entry-activities">${activities.join(', ')}</div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                        <div class="day-total">Total: ${dayHours}h ${dayMins}m</div>
+                    </div>
+                `;
+            });
+
+            logsContainer.innerHTML = html;
+            noLogsMessage.style.display = 'none';
+
+            // Setup search
+            setupSearch(sorted, groupedByDay);
+        }
+
+        // Search functionality
+        function setupSearch(entries, groupedByDay) {
+            const searchInput = document.getElementById('searchInput');
+            const logsContainer = document.getElementById('logsContainer');
+
+            searchInput.addEventListener('input', function(e) {
+                const query = e.target.value.toLowerCase();
+
+                if (query === '') {
+                    // Show all logs
+                    loadAllLogs();
+                    return;
+                }
+
+                // Filter entries
+                const filtered = entries.filter(entry => {
+                    const activities = Array.isArray(entry.activities) ? entry.activities.join(' ') : entry.activities;
+                    const activityMatch = activities.toLowerCase().includes(query);
+                    const dateMatch = entry.date.toLowerCase().includes(query);
+                    return activityMatch || dateMatch;
+                });
+
+                if (filtered.length === 0) {
+                    logsContainer.innerHTML = '<div style="text-align: center; color: #999; padding: 40px 20px;">No matching entries found</div>';
+                    return;
+                }
+
+                // Group filtered results by day
+                const filteredGrouped = {};
+                filtered.forEach(entry => {
+                    if (!filteredGrouped[entry.date]) {
+                        filteredGrouped[entry.date] = [];
+                    }
+                    filteredGrouped[entry.date].push(entry);
+                });
+
+                // Display grouped results
+                let html = '';
+                const today = new Date().toISOString().split('T')[0];
+                Object.keys(filteredGrouped).sort().reverse().forEach(date => {
+                    const dayEntries = filteredGrouped[date];
+                    const dayMinutes = dayEntries.reduce((sum, e) => sum + e.duration_minutes, 0);
+                    const dayHours = Math.floor(dayMinutes / 60);
+                    const dayMins = dayMinutes % 60;
+
+                    const dateObj = new Date(date + 'T00:00:00');
+                    const dayName = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
+                    const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                    const isToday = date === today;
+                    const shouldExpand = isToday;
+                    const dayId = 'day-' + date.replace(/-/g, '');
+
+                    html += `
+                        <div class="day-section">
+                            <div class="day-header ${!isToday ? 'collapsible' : ''}" onclick="toggleDay(event, '${dayId}')">
+                                <span>${dayName}, ${formattedDate}</span>
+                                ${!isToday ? `<button class="day-toggle-btn" aria-label="Toggle day">▼</button>` : ''}
+                            </div>
+                            <div class="day-entries ${shouldExpand ? 'expanded' : 'collapsed'}" id="${dayId}">
+                    `;
+
+                    dayEntries.forEach(entry => {
+                        const startTime = entry.startTime || entry.start_time;
+                        const endTime = entry.endTime || entry.end_time;
+                        const startTime12 = to12HourFormat(startTime);
+                        const endTime12 = to12HourFormat(endTime);
+                        const activities = Array.isArray(entry.activities) ? entry.activities : [entry.activities];
+                        const duration = entry.duration_minutes;
+                        const entryHours = Math.floor(duration / 60);
+                        const entryMins = duration % 60;
+
+                        html += `
+                            <div class="day-entry">
+                                <div class="entry-time-range">${startTime12} - ${endTime12}</div>
+                                <div class="entry-duration">${entryHours}h ${entryMins}m</div>
+                                <div class="entry-activities">${activities.join(', ')}</div>
+                            </div>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                            <div class="day-total">Total: ${dayHours}h ${dayMins}m</div>
+                        </div>
+                    `;
+                });
+
+                logsContainer.innerHTML = html;
+            });
+        }
+
+        // Calculate duration
+        function calculateDuration(start, end) {
+            const [startH, startM] = start.split(':').map(Number);
+            const [endH, endM] = end.split(':').map(Number);
+            const startMins = startH * 60 + startM;
+            const endMins = endH * 60 + endM;
+            return endMins - startMins;
+        }
+
+        // Validate form
+        function validateForm(date, startTime, endTime, activities) {
+            const errors = [];
+
+            if (!date) errors.push('Date is required');
+            if (!startTime) errors.push('Start time is required');
+            if (!endTime) errors.push('End time is required');
+            if (!activities.trim()) errors.push('Activities are required');
+
+            if (startTime && endTime) {
+                const duration = calculateDuration(startTime, endTime);
+                if (duration <= 0) {
+                    errors.push('End time must be after start time');
+                }
+                if (duration > 1440) {  // More than 24 hours
+                    errors.push('Duration cannot exceed 24 hours');
+                }
+            }
+
+            return errors;
+        }
+
+        // API Base URL
+        const API_URL = 'http://localhost:3001';
+
+        // Submit form
+        document.getElementById('timeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const date = document.getElementById('date').value;
+            const startTime = document.getElementById('startTime').value;
+            const endTime = document.getElementById('endTime').value;
+            const activities = document.getElementById('activities').value;
+
+            // Validate
+            const errors = validateForm(date, startTime, endTime, activities);
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+
+            if (errors.length > 0) {
+                errorDiv.textContent = 'Error: ' + errors.join(', ');
+                errorDiv.classList.add('show');
+                successDiv.classList.remove('show');
+                return;
+            }
+
+            errorDiv.classList.remove('show');
+
+            // Create entry object
+            const entry = {
+                date,
+                start_time: startTime,
+                end_time: endTime,
+                activities: activities.split(',').map(a => a.trim()),
+                source: 'form'
+            };
+
+            try {
+                // Try to POST to API
+                const response = await fetch(`${API_URL}/entries`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(entry)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                // Reload data from API
+                allLogs = [];
+                loadRecentEntries();
+                loadAllLogs();
+
+                // Show success message
+                successDiv.textContent = 'Activity logged successfully!';
+                successDiv.classList.add('show');
+                setTimeout(() => successDiv.classList.remove('show'), 4000);
+
+                // Reset form
+                this.reset();
+                setTodayDate();
+
+                console.log('Entry saved via API:', result.entry);
+            } catch (apiError) {
+                // Fallback to localStorage if API is not available
+                console.warn('API not available, using localStorage:', apiError);
+
+                // Save to localStorage as fallback
+                const localEntries = JSON.parse(localStorage.getItem('timeTrackerEntries') || '[]');
+                const localEntry = {
+                    id: 'form-' + Date.now(),
+                    ...entry,
+                    input: activities + ' ' + startTime + '-' + endTime,
+                    created_at: new Date().toISOString()
+                };
+                localEntries.push(localEntry);
+                localStorage.setItem('timeTrackerEntries', JSON.stringify(localEntries));
+
+                // Add to allLogs for display
+                allLogs.push(localEntry);
+                localStorage.setItem('allLogs', JSON.stringify(allLogs));
+
+                // Show warning message
+                successDiv.textContent = 'Activity logged to local storage (API server not running)';
+                successDiv.classList.add('show');
+                setTimeout(() => successDiv.classList.remove('show'), 4000);
+
+                // Reset form
+                this.reset();
+                setTodayDate();
+
+                // Reload recent entries
+                loadRecentEntries();
+                loadAllLogs();
+
+                console.log('Entry saved to localStorage (fallback):', localEntry);
+            }
+        });
+
+        // Load recent entries on page load
+        loadRecentEntries();
+
+        // Auto-load logs on page load
+        autoLoadLogs();
+    </script>
+</body>
+</html>
